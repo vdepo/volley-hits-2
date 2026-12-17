@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Volley Telemetry · Разбор 2 ударов</title>
+  <link rel="stylesheet" href="styles.css?v=2" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-kicker">VOLLEYBALL TELEMETRY · AUDIO + VIDEO</div>
+        <h1>разбор 2 ударов</h1>
+        <p class="subtitle" id="clipSubtitle">удар #1 · 82 км/ч · попадание глубоко в площадку (~5.8 м)</p>
+      </div>
+      <div class="clip-switcher" role="tablist" aria-label="Выбор видео">
+        <button class="clip-btn active" data-clip="v1" type="button">
+          <div class="clip-row-top">
+            <span class="clip-tag">удар #1</span>
+            <span class="clip-speed">82 км/ч</span>
+          </div>
+          <span class="clip-meta">~5.8 м · −16° · IN 97%</span>
+        </button>
+        <button class="clip-btn" data-clip="v2" type="button">
+          <div class="clip-row-top">
+            <span class="clip-tag">удар #2</span>
+            <span class="clip-speed">86 км/ч</span>
+          </div>
+          <span class="clip-meta">~3.6 м · −30° · гвоздь IN 99%</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="main-stage">
+      <div class="panel video-panel">
+        <div class="panel-head">
+          <span class="panel-title" id="videoPanelTitle">видео #1 · 30 fps · 0 мс синк</span>
+          <span class="legend desktop-only">тап / пробел: пауза · ← → покадрово</span>
+        </div>
+        <div class="video-wrap" id="videoWrap">
+          <canvas id="videoCanvas"></canvas>
+          <div class="video-hud">
+            <span class="hud-badge" id="hudSpeed">0.15× · 00:08.050</span>
+            <span class="hud-badge sound-hint" id="hudSound">тап «старт» для звука</span>
+          </div>
+          <div class="speed-overlay" id="speedOverlay">
+            <div class="so-label">СКОРОСТЬ МЯЧА</div>
+            <div class="so-val"><span id="hudLiveKmh">82</span><span class="so-unit">км/ч</span></div>
+            <div class="so-sub" id="hudLiveMs">22.8 м/с · пик 82</div>
+          </div>
+          <div class="verdict-pill" id="verdictPill">IN · 97%</div>
+        </div>
+      </div>
+
+      <div class="panel controls-panel">
+        <div class="timeline-row">
+          <span class="time-mono" id="timeText">00:08.050</span>
+          <input id="timeSlider" class="time-slider" type="range" min="7.40" max="9.00" step="0.005" value="8.05" aria-label="Таймлайн" />
+          <span class="phase-pill" id="mPhase">прыжок</span>
+        </div>
+
+        <div class="audio-strip-wrap" id="audioStripWrap" title="Тяни пальцем для перемотки по звуку">
+          <canvas id="audioCanvas"></canvas>
+        </div>
+
+        <div class="player-controls">
+          <div class="btn-group main-transport">
+            <button id="stepBackBtn" type="button" title="−1 кадр">−1к</button>
+            <button id="playBtn" class="primary" type="button">Старт</button>
+            <button id="stepFwdBtn" type="button" title="+1 кадр">+1к</button>
+            <button id="replayBtn" type="button" title="Повтор с момента удара">↻</button>
+            <button id="soundBtn" class="sound-on" type="button">Звук</button>
+            <input id="volSlider" class="vol-slider" type="range" min="0" max="1" step="0.05" value="0.95" aria-label="Громкость" />
+            <button id="csvBtn" class="ghost-btn" type="button" title="Скачать телеметрию CSV">CSV</button>
+          </div>
+          <div class="btn-group speed-group">
+            <button class="speed-btn" data-speed="0.1" type="button">0.1×</button>
+            <button class="speed-btn active" data-speed="0.15" type="button">0.15×</button>
+            <button class="speed-btn" data-speed="0.25" type="button">0.25×</button>
+            <button class="speed-btn" data-speed="0.5" type="button">0.5×</button>
+            <button class="speed-btn" data-speed="1" type="button">1×</button>
+          </div>
+        </div>
+
+        <div class="phase-chips" id="phaseChips"></div>
+
+        <div class="kpi-row">
+          <div class="kpi kpi-hero">
+            <span class="kpi-l">скорость</span>
+            <span class="kpi-v" id="mSpeed">82 км/ч</span>
+            <span class="kpi-s" id="mSpeedMs">22.8 м/с</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-l">высота</span>
+            <span class="kpi-v" id="mHeight">2.60 м</span>
+            <span class="kpi-s" id="mAboveNet">+25 см сетка</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-l">от сетки</span>
+            <span class="kpi-v" id="mDist">0.00 м</span>
+            <span class="kpi-s" id="mAngle">угол −16°</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-l">полёт Δt</span>
+            <span class="kpi-v" id="mFlight">0.351 с</span>
+            <span class="kpi-s">по звуку</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-l">зона</span>
+            <span class="kpi-v" id="mZone">+5.8 м</span>
+            <span class="kpi-s">чистый IN</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="compare-strip panel">
+      <div class="panel-head">
+        <span class="panel-title">сравнение ударов · #1 vs #2</span>
+        <span class="legend">белая полоса — активный удар</span>
+      </div>
+      <div class="compare-grid" id="compareGrid"></div>
+    </section>
+
+    <nav class="mobile-tabs" aria-label="Разделы разбора">
+      <button class="mob-tab active" data-tab-target="side" type="button">Сбоку</button>
+      <button class="mob-tab" data-tab-target="top" type="button">Сверху</button>
+      <button class="mob-tab" data-tab-target="chart" type="button">График</button>
+      <button class="mob-tab" data-tab-target="tech" type="button">Техника</button>
+    </nav>
+
+    <section class="viz-grid">
+      <div class="panel mobile-tab-panel is-active" data-tab="side">
+        <div class="panel-head">
+          <span class="panel-title">вид сбоку · прыжок и дуга</span>
+          <span class="legend">пунктир — второй удар</span>
+        </div>
+        <div class="canvas-box"><canvas id="sideCanvas"></canvas></div>
+      </div>
+
+      <div class="panel mobile-tab-panel" data-tab="top">
+        <div class="panel-head">
+          <span class="panel-title">вид сверху · площадка 18 × 9 м</span>
+          <span class="legend">оба приземления в кадре</span>
+        </div>
+        <div class="canvas-box"><canvas id="topCanvas"></canvas></div>
+      </div>
+
+      <div class="panel chart-panel mobile-tab-panel" data-tab="chart">
+        <div class="panel-head">
+          <span class="panel-title">телеметрия · скорость (км/ч) и высота (м)</span>
+          <span class="legend">сплошная — скорость · пунктир — высота · тяни для перемотки</span>
+        </div>
+        <div class="canvas-box chart-box" id="chartWrap"><canvas id="chartCanvas"></canvas></div>
+      </div>
+
+      <div class="panel tech-panel mobile-tab-panel" data-tab="tech">
+        <div class="panel-head">
+          <span class="panel-title">разбор техники · тап перематывает на таймкод</span>
+        </div>
+        <div class="tech-cards" id="techCards"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="data/media_bundle.js?v=2"></script>
+  <script src="app.js?v=2"></script>
+</body>
+</html>
